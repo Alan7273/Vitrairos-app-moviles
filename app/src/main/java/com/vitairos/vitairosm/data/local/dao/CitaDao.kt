@@ -24,4 +24,7 @@ interface CitaDao {
     // Para que el perfil profesional vea las citas que le asignaron
     @Query("SELECT * FROM citas WHERE profesionalId = :profesionalId ORDER BY fechaHora ASC")
     fun observarDeProfesional(profesionalId: Long): Flow<List<CitaEntity>>
+
+    @Query("SELECT * FROM citas ORDER BY fechaHora ASC")
+    fun observarTodas(): Flow<List<CitaEntity>>
 }

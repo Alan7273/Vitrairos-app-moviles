@@ -23,4 +23,7 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios WHERE id = :id")
     fun observarPorId(id: Long): Flow<UsuarioEntity?>
+
+    @Query("SELECT * FROM usuarios")
+    fun observarTodos(): Flow<List<UsuarioEntity>>
 }
