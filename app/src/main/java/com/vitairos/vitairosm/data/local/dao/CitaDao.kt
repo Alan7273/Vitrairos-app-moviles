@@ -27,4 +27,10 @@ interface CitaDao {
 
     @Query("SELECT * FROM citas ORDER BY fechaHora ASC")
     fun observarTodas(): Flow<List<CitaEntity>>
+
+    @Query("SELECT * FROM citas WHERE usuarioId = :usuarioId AND sincronizado = 0")
+    suspend fun pendientes(usuarioId: Long): List<CitaEntity>
+
+    @Query("SELECT * FROM citas WHERE usuarioId = :usuarioId")
+    suspend fun listaDeUsuario(usuarioId: Long): List<CitaEntity>
 }

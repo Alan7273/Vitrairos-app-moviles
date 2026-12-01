@@ -26,4 +26,7 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios")
     fun observarTodos(): Flow<List<UsuarioEntity>>
+
+    @Query("SELECT * FROM usuarios WHERE id = :id LIMIT 1")
+    suspend fun buscarPorId(id: Long): UsuarioEntity?
 }

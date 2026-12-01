@@ -21,5 +21,7 @@ data class CitaEntity(
     val motivo: String,
     val estado: String = "SOLICITADA", // SOLICITADA, CONFIRMADA, REPROGRAMADA, CANCELADA, REALIZADA
     val compartirResumen: Boolean = false,
-    val resumenContexto: String = ""
+    val resumenContexto: String = "",
+    val sincronizado: Boolean = false,
+    val remoteId: Long? = null
 )

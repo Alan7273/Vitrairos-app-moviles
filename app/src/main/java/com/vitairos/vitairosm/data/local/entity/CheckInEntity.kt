@@ -26,5 +26,6 @@ data class CheckInEntity(
     val actividad: String = "",
     val fecha: Long = System.currentTimeMillis(),
     val actualizadoEn: Long? = null,
-    val sincronizado: Boolean = false
+    val sincronizado: Boolean = false,
+    val remoteId: Long? = null
 )

@@ -30,4 +30,10 @@ interface CheckInDao {
 
     @Query("SELECT * FROM checkins WHERE usuarioId = :usuarioId AND fecha >= :desde ORDER BY fecha ASC")
     fun observarDesde(usuarioId: Long, desde: Long): Flow<List<CheckInEntity>>
+
+    @Query("SELECT * FROM checkins WHERE usuarioId = :usuarioId AND sincronizado = 0")
+    suspend fun pendientes(usuarioId: Long): List<CheckInEntity>
+
+    @Query("SELECT * FROM checkins WHERE usuarioId = :usuarioId")
+    suspend fun listaDeUsuario(usuarioId: Long): List<CheckInEntity>
 }
