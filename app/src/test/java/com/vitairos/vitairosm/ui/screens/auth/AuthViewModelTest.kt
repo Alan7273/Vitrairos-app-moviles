@@ -24,6 +24,12 @@ class AuthViewModelTest {
 
     init { coEvery { session.iniciarSesion(any()) } just Runs }
 
+    // Usuario como queda guardado en la BD: password con hash + sal
+    private fun guardado(password: String, id: Long = 1, rol: String = Constantes.ROL_USUARIO): UsuarioEntity {
+        val sal = Hash.nuevaSal()
+        return TestData.usuario(id = id, rol = rol).copy(sal = sal, password = Hash.sha256(password, sal))
+    }
+
     @Test fun login_con_correo_invalido() {
         vm.login("x", "123456") {}
         assertEquals("Ingresa un correo válido", vm.state.value.error)
@@ -33,21 +39,21 @@ class AuthViewModelTest {
         assertEquals("Ingresa tu contraseña", vm.state.value.error)
     }
     @Test fun login_incorrecto() {
-        coEvery { dao.login("ana@mail.cl", "mala12") } returns null
+        coEvery { dao.buscarPorEmail("ana@mail.cl") } returns guardado("123456")
         vm.login("ana@mail.cl", "mala12") {}
         assertEquals("Correo o contraseña incorrectos", vm.state.value.error)
         assertFalse(vm.state.value.cargando)
     }
     @Test fun login_correcto_guarda_sesion_y_entrega_rol() {
-        coEvery { dao.login("ana@mail.cl", "123456") } returns TestData.usuario(id = 7)
+        coEvery { dao.buscarPorEmail("ana@mail.cl") } returns guardado("123456", id = 7)
         var rol: String? = null
         vm.login("ana@mail.cl", "123456") { rol = it }
         coVerify { session.iniciarSesion(7L) }
         assertEquals(Constantes.ROL_USUARIO, rol)
     }
     @Test fun login_demo_profesional() {
-        coEvery { dao.login(Constantes.PROF_EMAIL, Constantes.PROF_PASS) } returns
-            TestData.usuario(id = 3, rol = Constantes.ROL_PROFESIONAL)
+        coEvery { dao.buscarPorEmail(Constantes.PROF_EMAIL) } returns
+            guardado(Constantes.PROF_PASS, id = 3, rol = Constantes.ROL_PROFESIONAL)
         var rol: String? = null
         vm.loginDemo(true) { rol = it }
         assertEquals(Constantes.ROL_PROFESIONAL, rol)
