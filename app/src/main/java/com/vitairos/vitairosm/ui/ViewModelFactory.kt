@@ -29,7 +29,7 @@ class VmFactory(private val c: AppContainer) : ViewModelProvider.Factory {
         modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(c.usuarioRepo, c.session)
         modelClass.isAssignableFrom(PinViewModel::class.java) -> PinViewModel(c.usuarioRepo, c.session)
         modelClass.isAssignableFrom(HomeViewModel::class.java) ->
-            HomeViewModel(c.usuarioRepo, c.checkInRepo, c.citaRepo, c.session)
+            HomeViewModel(c.usuarioRepo, c.checkInRepo, c.citaRepo, c.climaRepo, c.session)
         modelClass.isAssignableFrom(CheckInViewModel::class.java) -> CheckInViewModel(c.checkInRepo, c.session)
         modelClass.isAssignableFrom(HistoryViewModel::class.java) -> HistoryViewModel(c.checkInRepo, c.session)
         modelClass.isAssignableFrom(ChatViewModel::class.java) -> ChatViewModel(c.session)
