@@ -36,6 +36,10 @@ fun HomeScreen(
     vm: HomeViewModel = vitairosViewModel()
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        vm.sincronizar()
+        vm.cargarClima()
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -72,6 +76,18 @@ fun HomeScreen(
             }
         }
 
+        TarjetaBlanca(Modifier.fillMaxWidth()) {
+            Text("Tu pausa al aire libre", fontWeight = FontWeight.SemiBold, color = NavyPrincipal)
+            val c = s.clima
+            when {
+                c != null -> {
+                    Text("${c.temperatura} °C · ${c.descripcion}", color = NavyPrincipal)
+                    Text(c.sugerencia, color = GrisAzulado)
+                }
+                s.climaError -> Text("No pudimos cargar el clima. El resto de la app funciona igual.", color = GrisAzulado)
+                else -> Text("Cargando clima…", color = GrisAzulado)
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Atajo("Mi bitácora", Icons.Filled.DateRange, onHistorial, Modifier.weight(1f))
             Atajo("Biblioteca", Icons.AutoMirrored.Filled.MenuBook, onRecursos, Modifier.weight(1f))
@@ -84,13 +100,20 @@ fun HomeScreen(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(if (s.pendientes > 0) Icons.Filled.Refresh else Icons.Filled.Done, contentDescription = null,
-                tint = CianTexto, modifier = Modifier.size(16.dp))
+            Icon(
+                if (s.sincronizando || s.pendientes > 0) Icons.Filled.Refresh else Icons.Filled.Done,
+                contentDescription = null, tint = CianTexto, modifier = Modifier.size(16.dp)
+            )
             Text(
-                if (s.pendientes > 0) "Guardado en este teléfono · Pendiente de sincronizar (${s.pendientes})"
-                else "Datos respaldados",
+                when {
+                    s.sincronizando -> "Sincronizando…"
+                    s.pendientes > 0 -> "Pendiente de sincronizar (${s.pendientes})" +
+                            if (s.sinConexion) " · sin conexión con el servidor" else ""
+                    else -> "Datos respaldados"
+                },
                 style = MaterialTheme.typography.labelMedium, color = GrisAzulado
             )
         }
+        TextButton(onClick = vm::sincronizar, enabled = !s.sincronizando) { Text("Sincronizar ahora") }
     }
 }
