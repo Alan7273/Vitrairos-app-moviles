@@ -21,9 +21,20 @@ android {
         buildConfigField("String", "BASE_HOST", "\"http://10.0.2.2\"")
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("vitairos-release.jks")
+            storePassword = "vitairos123"
+            keyAlias = "vitairos"
+            keyPassword = "vitairos123"
+        }
+    }
     buildTypes {
         release {
-            buildConfigField("String", "BASE_HOST", "\"http://192.168.1.50\"")
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            enableUnitTestCoverage = true
         }
     }
     compileOptions {
