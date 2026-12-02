@@ -41,7 +41,7 @@ class BookingViewModel(
     }
 
     fun elegirSlot(ms: Long) = _state.update { it.copy(slotElegido = ms, error = null) }
-    fun setMotivo(m: String) = _state.update { it.copy(motivo = m, error = null) }
+    fun setMotivo(m: String) = _state.update { it.copy(motivo = m.take(500), error = null) }
     fun setCompartir(v: Boolean) = _state.update { it.copy(compartir = v) }
     fun volverAEditar() = _state.update { it.copy(enResumen = false) }
 

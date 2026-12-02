@@ -36,7 +36,7 @@ fun RegisterScreen(onVolver: () -> Unit, onExito: (String) -> Unit, vm: AuthView
     var alias by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
-    var rol by remember { mutableStateOf(Constantes.ROL_USUARIO) }
+    val rol = Constantes.ROL_USUARIO
     var contactoNombre by remember { mutableStateOf("") }
     var contactoTel by remember { mutableStateOf("") }
 
@@ -47,10 +47,6 @@ fun RegisterScreen(onVolver: () -> Unit, onExito: (String) -> Unit, vm: AuthView
         Text("Crear cuenta", style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold, color = NavyPrincipal)
         Text("Usa datos ficticios: esta es una demostración académica.", color = GrisAzulado)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(rol == Constantes.ROL_USUARIO, { rol = Constantes.ROL_USUARIO }, label = { Text("Persona usuaria") })
-            FilterChip(rol == Constantes.ROL_PROFESIONAL, { rol = Constantes.ROL_PROFESIONAL }, label = { Text("Profesional (demo)") })
-        }
         OutlinedTextField(alias, { alias = it }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text("Alias o nombre de preferencia") })
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), singleLine = true,

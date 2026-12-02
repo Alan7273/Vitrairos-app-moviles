@@ -53,8 +53,8 @@ class CheckInViewModel(
         it.copy(etiquetas = if (e in it.etiquetas) it.etiquetas - e else it.etiquetas + e)
     }
     fun setEnergia(n: Int) = _state.update { it.copy(energia = if (it.energia == n) null else n) }
-    fun setNota(t: String) = _state.update { it.copy(nota = t) }
-    fun setActividad(t: String) = _state.update { it.copy(actividad = t) }
+    fun setNota(t: String) = _state.update { it.copy(nota = t.take(2000)) }
+    fun setActividad(t: String) = _state.update { it.copy(actividad = t.take(500)) }
     fun consumirCrisis() = _state.update { it.copy(crisis = false) }
 
     fun guardar() {

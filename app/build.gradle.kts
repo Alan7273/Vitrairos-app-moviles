@@ -18,10 +18,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BASE_HOST", "\"http://10.0.2.2\"")
     }
 
     buildTypes {
         release {
+            buildConfigField("String", "BASE_HOST", "\"http://192.168.1.50\"")
         }
     }
     compileOptions {
@@ -30,6 +32,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

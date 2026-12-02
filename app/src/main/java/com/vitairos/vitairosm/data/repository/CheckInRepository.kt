@@ -43,13 +43,13 @@ class CheckInRepository(
     }
 
     suspend fun eliminar(checkIn: CheckInEntity) {
-        dao.eliminar(checkIn)
-        checkIn.remoteId?.let { remoto -> scope.launch { runCatching { api.eliminar(remoto) } } }
+        dao.actualizar(checkIn.copy(eliminado = true, sincronizado = false))
+        scope.launch { borrarPendientes(checkIn.usuarioId) }
     }
 
     /** Envía los pendientes y descarga lo que falte. Devuelve true si todo salió bien. */
     suspend fun sincronizar(usuarioId: Long): Boolean {
-        var ok = true
+        var ok = borrarPendientes(usuarioId)
         dao.pendientes(usuarioId).forEach { if (!enviar(it.id)) ok = false }
         return descargar(usuarioId) && ok
     }
@@ -57,6 +57,7 @@ class CheckInRepository(
     private suspend fun enviar(id: Long): Boolean = mutex.withLock {
         val local = dao.buscarPorId(id) ?: return@withLock false
         if (local.sincronizado) return@withLock true
+        if (local.eliminado) return@withLock true
         val email = usuarioDao.buscarPorId(local.usuarioId)?.email ?: return@withLock false
         runCatching {
             val dto = local.aDto(email)
@@ -72,6 +73,27 @@ class CheckInRepository(
             }
             dao.actualizar(local.copy(remoteId = respuesta.id, sincronizado = true))
         }.isSuccess
+    }
+
+    private suspend fun borrarPendientes(usuarioId: Long): Boolean = mutex.withLock {
+        var ok = true
+        dao.pendientesEliminar(usuarioId).forEach { c ->
+            val remoto = c.remoteId
+            val borrado = if (remoto == null) {
+                true // nunca llegó al servidor
+            } else {
+                try {
+                    api.eliminar(remoto)
+                    true
+                } catch (e: HttpException) {
+                    e.code() == 404 // ya no existe en el servidor
+                } catch (e: Exception) {
+                    false // sin conexión: se reintenta en la próxima sincronización
+                }
+            }
+            if (borrado) dao.eliminar(c) else ok = false
+        }
+        ok
     }
 
     private suspend fun descargar(usuarioId: Long): Boolean {

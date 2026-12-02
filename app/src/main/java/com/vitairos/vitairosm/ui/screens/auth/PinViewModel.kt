@@ -21,7 +21,7 @@ class PinViewModel(
         viewModelScope.launch {
             val uid = session.userId.first() ?: return@launch
             val usuario = usuarioRepo.observar(uid).first()
-            if (usuario != null && usuario.pin == pin) {
+            if (usuario != null && Hash.coincide(pin, usuario.sal, usuario.pin)) {
                 _error.value = null
                 onOk(usuario.rol)
             } else {

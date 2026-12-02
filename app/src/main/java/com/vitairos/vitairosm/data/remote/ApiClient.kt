@@ -8,8 +8,8 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
     // 10.0.2.2 = el PC desde el emulador. En un celular real usa la IP de tu PC, ej: http://192.168.1.50:8081/
-    private const val URL_CHECKINS = "http://10.0.2.2:8081/"
-    private const val URL_CITAS = "http://10.0.2.2:8082/"
+    private val URL_CHECKINS = "http://10.0.2.2:8081/"
+    private val URL_CITAS = "http://10.0.2.2:8082/"
     private const val URL_CLIMA = "https://api.open-meteo.com/"
 
     private val http: OkHttpClient by lazy {

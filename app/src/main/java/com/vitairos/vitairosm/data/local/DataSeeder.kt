@@ -3,6 +3,7 @@ package com.vitairos.vitairosm.data.local
 import com.vitairos.vitairosm.data.local.entity.*
 import com.vitairos.vitairosm.util.Constantes
 import com.vitairos.vitairosm.util.FechaUtil
+import com.vitairos.vitairosm.util.Hash
 
 class DataSeeder(private val db: AppDatabase) {
 
@@ -11,9 +12,11 @@ class DataSeeder(private val db: AppDatabase) {
         if (db.recursoDao().contar() == 0) db.recursoDao().insertarTodos(recursos())
 
         if (db.usuarioDao().buscarPorEmail(Constantes.DEMO_EMAIL) == null) {
+            val salDemo = Hash.nuevaSal()
             val uid = db.usuarioDao().insertar(
                 UsuarioEntity(
-                    alias = "Persona Demo", email = Constantes.DEMO_EMAIL, password = Constantes.DEMO_PASS,
+                    alias = "Persona Demo", email = Constantes.DEMO_EMAIL,
+                    password = Hash.sha256(Constantes.DEMO_PASS, salDemo), sal = salDemo,
                     rol = Constantes.ROL_USUARIO, contactoNombre = "Contacto Demo",
                     contactoTelefono = "+56911111111", avatar = "🌱",
                     objetivo = "Tomarme pausas durante la semana"
@@ -34,9 +37,11 @@ class DataSeeder(private val db: AppDatabase) {
             }
         }
         if (db.usuarioDao().buscarPorEmail(Constantes.PROF_EMAIL) == null) {
+            val salProf = Hash.nuevaSal()
             db.usuarioDao().insertar(
                 UsuarioEntity(
-                    alias = "Profesional Demo", email = Constantes.PROF_EMAIL, password = Constantes.PROF_PASS,
+                    alias = "Profesional Demo", email = Constantes.PROF_EMAIL,
+                    password = Hash.sha256(Constantes.PROF_PASS, salProf), sal = salProf,
                     rol = Constantes.ROL_PROFESIONAL, contactoNombre = "", contactoTelefono = ""
                 )
             )

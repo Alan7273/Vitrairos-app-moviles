@@ -15,9 +15,6 @@ interface UsuarioDao {
     @Update
     suspend fun actualizar(usuario: UsuarioEntity)
 
-    @Query("SELECT * FROM usuarios WHERE email = :email AND password = :password LIMIT 1")
-    suspend fun login(email: String, password: String): UsuarioEntity?
-
     @Query("SELECT * FROM usuarios WHERE email = :email LIMIT 1")
     suspend fun buscarPorEmail(email: String): UsuarioEntity?
 

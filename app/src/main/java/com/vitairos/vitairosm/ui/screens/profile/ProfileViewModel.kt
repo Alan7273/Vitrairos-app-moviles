@@ -40,7 +40,7 @@ class ProfileViewModel(
 
     fun activarPin(pin: String): Boolean {
         if (!Validaciones.pinValido(pin)) return false
-        modificar { it.copy(pinActivo = true, pin = pin) }
+        modificar { it.copy(pinActivo = true, pin = Hash.sha256(pin, it.sal)) }
         return true
     }
 
